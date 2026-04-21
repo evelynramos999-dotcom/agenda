@@ -1,0 +1,85 @@
+// --- COLA A PARTIR DAQUI ---
+
+async function confirmarAg() {
+    const nome = document.getElementById('c-nome').value;
+    const sobrenome = document.getElementById('c-sob').value;
+    const data = document.getElementById('c-data').value;
+    const hora = document.querySelector('.h-btn.sel')?.innerText;
+    const servico = document.getElementById('sel-nome')?.innerText || "Serviço não selecionado";
+    const obs = document.getElementById('c-obs').value;
+    const preco = document.getElementById('res-preco').innerText;
+
+    if(!nome || !sobrenome || !data || !hora) {
+        alert("Evelyn, peça para a cliente preencher o nome e escolher o horário!");
+        return;
+    }
+
+    const dadosAgendamento = {
+        cliente: `${nome} ${sobrenome}`,
+        servico: servico,
+        data: data,
+        hora: hora,
+        preco: preco,
+        observacoes: obs
+    };
+
+    // Envia para o Make (Sua Agenda)
+    try {
+        fetch("https://hook.us2.make.com/d4eietxxi64w7n5vikjcnjmczg2svjx4", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(dadosAgendamento)
+        });
+    } catch (e) {
+        console.log("Erro no Make");
+    }
+
+    // Prepara o WhatsApp
+    const dataBr = data.split('-').reverse().join('/');
+    const mensagemWpp = `Oi Evelyn! Sou a ${nome}. Acabei de agendar pelo seu site:
+    
+📌 *Serviço:* ${servico}
+📅 *Data:* ${dataBr}
+⏰ *Horário:* ${hora}
+
+Pode confirmar pra mim? ✨`;
+
+    const linkWpp = `https://wa.me/${WPP_SALAO}?text=${encodeURIComponent(mensagemWpp)}`;
+    document.getElementById('wpp-link').href = linkWpp;
+
+    irStep(4);
+}
+
+function irStep(n) {
+    // Esconde todos os passos
+    document.getElementById('step1').style.display = 'none';
+    document.getElementById('step2').style.display = 'none';
+    document.getElementById('step3').style.display = 'none';
+    document.getElementById('step4').style.display = 'none';
+    
+    // Mostra o passo atual
+    const proximoStep = document.getElementById('step' + n);
+    if(proximoStep) proximoStep.style.display = 'block';
+    
+    // Atualiza as bolinhas lá no topo
+    for(let i=1; i<=4; i++) {
+        const dot = document.getElementById('s'+i);
+        if(dot) dot.classList.toggle('on', i <= n);
+    }
+    window.scrollTo(0,0);
+}
+
+// Funções para os botões do seu código funcionarem
+function irStep2() { 
+    const sel = document.getElementById('sel-nome').innerText;
+    document.getElementById('res-nome').innerText = sel;
+    irStep(2); 
+}
+function irStep3() { irStep(3); }
+function abrirAdmin() { irPg('pg-login'); }
+function irPg(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('ativa'));
+    document.getElementById(id).classList.add('ativa');
+}
+
+// --- FIM DO BLOCO ---
